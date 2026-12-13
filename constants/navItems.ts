@@ -1,4 +1,3 @@
-
 export interface NavChild {
   label: string;
   href: string;
@@ -98,6 +97,25 @@ export const navItems: NavItem[] = [
   },
 ];
 
+export const footerLegalLinks: NavChild[] = [
+  {
+    label: "Privacy Policy",
+    href: "/privacy-policy",
+  },
+  {
+    label: "Terms & Conditions",
+    href: "/terms-and-conditions",
+  },
+  {
+    label: "Refund & Cancellation Policy",
+    href: "/refund-cancellation-policy",
+  },
+  {
+    label: "Disclaimer",
+    href: "/disclaimer",
+  },
+];
+
 export const navbarActions = {
   login: {
     label: "Client Login",
@@ -105,6 +123,6 @@ export const navbarActions = {
   },
   explore: {
     label: "Join Our Community",
-    href: "/community",
+    href: "https://chat.whatsapp.com/LYXDOhOrDfUFEWoOF22qef",
   },
 };
