@@ -18,7 +18,7 @@ export default function HeroSection() {
       </div>
 
       <div className="flex flex-col items-center justify-center px-[4.6%] pb-6 pt-8 text-center sm:pt-10 lg:px-4 lg:py-10">
-        <p className="font-['Caveat','Segoe_Print',cursive] text-[clamp(1.65rem,7vw,2.35rem)] font-bold leading-none lg:text-[clamp(1.5rem,2.2vw,2.125rem)]">
+        <p className="font-script text-[clamp(1.65rem,7vw,2.35rem)] font-bold leading-none lg:text-[clamp(1.5rem,2.2vw,2.125rem)]">
           Welcome to{" "}
           <span className="relative inline-block whitespace-nowrap">
             Beast Fit Global
@@ -44,9 +44,9 @@ export default function HeroSection() {
           id="hero-title"
           className="mt-6 font-serif text-[clamp(2rem,10.4vw,3.5rem)] font-bold leading-[1.02] tracking-tight lg:text-[clamp(2rem,3.8vw,3.75rem)]"
         >
-          <span className="block">MOVE STRONG</span>
+          <span className="block">ONLINE FITNESS</span>
           <span className="block">
-            LIVE LONG <span aria-hidden="true">♡</span>
+            COACHING <span aria-hidden="true">♡</span>
           </span>
         </h1>
 
@@ -83,6 +83,7 @@ export default function HeroSection() {
           src="/images/hero-section.png"
           alt="Coach Sona with her arms outstretched in the studio"
           fill
+          priority
           sizes="(min-width: 1024px) 58vw, 91vw"
           className="object-cover object-center lg:object-[center_35%]"
         />

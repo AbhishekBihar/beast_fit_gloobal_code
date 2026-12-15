@@ -538,9 +538,9 @@ export const WellnessServices: React.FC<WellnessServicesProps> = ({
         {/* Section Header */}
         {showHeader && (
           <div className="mb-8 text-center">
-            <h2 className="font-serif text-3xl font-bold tracking-tight text-[#251E16] sm:text-4xl">
+            <h1 className="font-serif text-3xl font-bold tracking-tight text-[#251E16] sm:text-4xl">
               {heading}
-            </h2>
+            </h1>
 
             {description && (
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#6B5E50]">

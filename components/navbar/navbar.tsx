@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { navItems, navbarActions } from "../../constants/navItems";
 import PrimaryBtn from "../common/buttons/PrimaryBtn";
 import Topbar from "../topbar/topbar";
@@ -28,11 +28,11 @@ function Chevron() {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  return <NavbarContent key={pathname} pathname={pathname} />;
+}
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+function NavbarContent({ pathname }: { pathname: string }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="w-full">
@@ -49,7 +49,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-3">
             <Image
               src="/images/logo-Photoroom.svg"
-              alt="Fitsonaa"
+              alt="Beast Fit Global"
               width={290}
               height={290}
               className="h-16 w-auto object-contain"

@@ -1,11 +1,10 @@
 
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy | Beast Fit Global",
-  description:
-    "Read Beast Fit Global's refund, cancellation, rescheduling and subscription policies.",
+  ...pageMetadata("Refund & Cancellation Policy", "Read Beast Fit Global's refund, cancellation, rescheduling and subscription policies.", "/refund-cancellation-policy"),
 };
 
 export default function RefundCancellationPage() {
@@ -82,7 +81,7 @@ export default function RefundCancellationPage() {
           content: (
             <ul>
               <li>
-                Clients must provide at least 24 hours' prior notice
+                Clients must provide at least 24 hours&apos; prior notice
                 for session cancellation or rescheduling.
               </li>
               <li>
@@ -160,7 +159,7 @@ export default function RefundCancellationPage() {
               payment method, where applicable.
               <br /><br />
               The actual time taken for the refunded amount to appear
-              in the client's account may depend on the payment gateway
+              in the client&apos;s account may depend on the payment gateway
               or banking institution.
               <br /><br />
               Any mandatory statutory refund deadlines will be followed.

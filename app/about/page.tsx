@@ -1,4 +1,7 @@
 import Image from "next/image";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("About Our Fitness & Wellness Team", "Learn about Beast Fit Global, our Delhi-based fitness and wellness team, coaching approach, and online support across India and worldwide.", "/about");
 import type { ReactNode } from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -35,7 +38,6 @@ function StoryImage({
         priority={priority}
         sizes="(max-width: 768px) 100vw, 50vw"
         className="object-contain object-center p-3"
-        unoptimized
       />
     </div>
   );
@@ -43,14 +45,13 @@ function StoryImage({
 
 function SectionHeading({
   children,
+  level = 2,
 }: {
   children: ReactNode;
+  level?: 1 | 2;
 }) {
-  return (
-    <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#2C1D13] md:text-4xl">
-      {children}
-    </h2>
-  );
+  const className = "text-3xl font-semibold leading-tight tracking-tight text-[#2C1D13] md:text-4xl";
+  return level === 1 ? <h1 className={className}>{children}</h1> : <h2 className={className}>{children}</h2>;
 }
 
 function SectionText({
@@ -156,10 +157,10 @@ export default function StoryApproachSection() {
           </div>
 
           <div className="space-y-5">
-            <SectionHeading>
-              Our Story &amp;
+            <SectionHeading level={1}>
+              About Beast Fit Global
               <br />
-              Mission
+              Our Story &amp; Mission
             </SectionHeading>
 
             <SectionText>{aboutUs.company.description}</SectionText>
@@ -263,7 +264,7 @@ export default function StoryApproachSection() {
 
             <SectionText>
               Good nutrition is an essential part of a healthy lifestyle. Our
-              clinical nutrition and personalized diet planning approach helps
+              nutrition guidance and personalized diet planning approach helps
               individuals make better food choices according to their health
               needs and fitness goals.
             </SectionText>
@@ -277,7 +278,7 @@ export default function StoryApproachSection() {
             <div className="space-y-3 pt-2">
               {[
                 "Customized Nutrition Plans",
-                "Clinical & Therapeutic Nutrition",
+                "Nutrition Guidance",
                 "Healthy Weight Management",
                 "Lifestyle & Metabolic Health",
                 "Sustainable Eating Habits",

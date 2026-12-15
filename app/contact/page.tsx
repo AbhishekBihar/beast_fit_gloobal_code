@@ -1,11 +1,12 @@
 
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import CommonHeroSection from "@/components/common/common-hero-section/common-hero-section";
 import SocialMediaIcon from "@/components/social-media/social-media";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("Contact Fitness Coaches in Delhi & Online", "Contact Beast Fit Global to ask about personalized fitness coaching, nutrition guidance, membership plans, and online wellness programs.", "/contact");
 import {
   Mail01Icon,
   Call02Icon,
@@ -76,7 +77,6 @@ export default function Contact() {
                     src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwfErBwCWw-_mjIwZVD7G1yPkGpulgKIn-DXtvi3QTIYvBn6CoJs3MvNwF&s=10"
                     alt="Our support team ready to help"
                     fill
-                    unoptimized
                     sizes="(min-width: 1024px) 50vw, 100vw"
                     className="object-contain object-center"
                   />

@@ -70,7 +70,7 @@ export const WELLNESS_SERVICES: WellnessService[] = [
     id: "customized-diet-plan",
     title: "Customized Diet Plan",
     subtitle:
-      "Tailored nutrition programs designed around your dietary preferences, metabolism, and daily routine.",
+      "Tailored nutrition guidance designed around your food preferences, goals, and daily routine.",
     category: "Specialized",
     tags: ["Nutrition & Meals", "Weekly 1-on-1 Consultation"],
     row: 1,
@@ -124,7 +124,7 @@ export const WELLNESS_SERVICES: WellnessService[] = [
     id: "fertility-reproductive-wellness",
     title: "Fertility & Reproductive Wellness",
     subtitle:
-      "Personalized reproductive wellness support combining balanced nutrition, stress care, and daily habits.",
+      "General wellness guidance on balanced nutrition, stress management and daily habits alongside advice from your healthcare provider.",
     category: "Specialized",
     tags: ["Reproductive Health", "Holistic Guidance"],
     row: 2,
@@ -134,7 +134,7 @@ export const WELLNESS_SERVICES: WellnessService[] = [
     id: "womens-special-health",
     title: "Women's Special Health Support",
     subtitle:
-      "Dedicated women's wellness programs addressing cycle health, energy, strength, and recovery.",
+      "Women's fitness and lifestyle support focused on movement, strength, energy and recovery across life stages.",
     category: "Specialized",
     tags: ["Women's Health", "Personalized Care"],
     row: 2,
@@ -144,7 +144,7 @@ export const WELLNESS_SERVICES: WellnessService[] = [
     id: "menopause-wellness",
     title: "Menopause & Perimenopause Wellness",
     subtitle:
-      "Support through every stage of transition with bone, metabolic, sleep, and mood-focused routines.",
+      "Fitness and lifestyle guidance for women navigating menopause or perimenopause, tailored to individual goals and abilities.",
     category: "Specialized",
     tags: ["Transition Care", "Metabolic & Bone Health"],
     row: 2,
@@ -154,7 +154,7 @@ export const WELLNESS_SERVICES: WellnessService[] = [
     id: "teenage-exercise-support",
     title: "Teenage Exercise Support",
     subtitle:
-      "Age-appropriate fitness and movement coaching focused on healthy growth, posture, and confidence.",
+      "Age-appropriate movement coaching focused on safe activity habits, confidence and fitness fundamentals.",
     category: "Specialized",
     tags: ["Youth Fitness", "Healthy Habits"],
     row: 2,
@@ -166,19 +166,19 @@ export const WELLNESS_SERVICES: WellnessService[] = [
   // ------------------------------------
   {
     id: "pcod-pcos",
-    title: "PCOD / PCOS Management",
+    title: "PCOD / PCOS Lifestyle Support",
     subtitle:
-      "Hormonal balance nutrition, insulin sensitivity exercise, and lifestyle interventions for reproductive wellness.",
+      "General fitness and everyday nutrition guidance for people with PCOD/PCOS, alongside care from qualified healthcare professionals.",
     category: "Management",
-    tags: ["Hormonal Health", "Clinical & Lifestyle Support"],
+    tags: ["Women's Wellness", "Lifestyle Support"],
     row: 3,
     iconType: "sparkles",
   },
   {
     id: "blood-pressure",
-    title: "Blood Pressure (BP)",
+    title: "Blood Pressure Lifestyle Support",
     subtitle:
-      "Structured blood pressure management support through mindful nutrition, stress reduction, and active routines.",
+      "General activity and lifestyle guidance for people monitoring blood pressure, in coordination with their healthcare provider.",
     category: "Management",
     tags: ["Cardiovascular Care", "Daily Habit Tracking"],
     row: 3,
@@ -186,9 +186,9 @@ export const WELLNESS_SERVICES: WellnessService[] = [
   },
   {
     id: "thyroid-management",
-    title: "Thyroid Management",
+    title: "Thyroid Lifestyle Support",
     subtitle:
-      "Targeted diet and lifestyle plans to regulate metabolic health, manage fatigue, and balance TSH levels.",
+      "General fitness and nutrition guidance for people with thyroid conditions; this service does not assess or adjust thyroid treatment.",
     category: "Management",
     tags: ["Metabolic Care", "Expert Consultation"],
     row: 3,
@@ -197,9 +197,9 @@ export const WELLNESS_SERVICES: WellnessService[] = [
   },
   {
     id: "diabetes-management",
-    title: "Type I & II Diabetes",
+    title: "Type 1 & Type 2 Diabetes Lifestyle Support",
     subtitle:
-      "Glycemic control through dietary coaching, continuous monitoring advice, and specialized activity routines.",
+      "General activity and nutrition guidance for people with diabetes, alongside their prescribed medical care and healthcare team.",
     category: "Management",
     tags: ["Chronic Care", "Blood Sugar Monitoring"],
     row: 3,
@@ -207,9 +207,9 @@ export const WELLNESS_SERVICES: WellnessService[] = [
   },
   {
     id: "obesity-management",
-    title: "Obesity Management",
+    title: "Obesity Lifestyle Support",
     subtitle:
-      "Structured weight management support with realistic milestones, sustainable meals, and guided activity.",
+      "Lifestyle coaching around sustainable meals, activity and realistic goals; not a substitute for medical obesity care.",
     category: "Management",
     tags: ["Weight Care", "Long-Term Coaching"],
     row: 3,

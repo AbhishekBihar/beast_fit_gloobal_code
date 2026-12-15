@@ -1,6 +1,5 @@
-"use client";
-
 import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
 import {
   CheckmarkCircle02Icon,
   UserGroupIcon,
@@ -12,6 +11,10 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import CommonHeroSection from "@/components/common/common-hero-section/common-hero-section";
+import { pageMetadata } from "@/lib/seo";
+import { coachesData } from "@/components/coach-section/coaches";
+
+export const metadata = pageMetadata("Meet Our Fitness & Nutrition Coaches", "Meet the Beast Fit Global coaching team and learn about their fitness, strength, mobility and nutrition specialties.", "/coaches");
 
 const teamStats = [
   {
@@ -116,7 +119,7 @@ export default function AllCoaches() {
       {/* Hero (No Button) */}
       <CommonHeroSection
         name="Beast Fit Global Coaching"
-        title="20+ Certified Coaches, Unified Around Your Transformation"
+        title="20+ Experienced Coaches, Unified Around Your Transformation"
         description="A multidisciplinary coaching collective bringing structured training, practical nutrition, and steady accountability to every stage of your fitness journey."
         image="/hero-section-02.png"
         imageAlt="Beast Fit Global 20+ fitness and nutrition coaching team"
@@ -289,6 +292,30 @@ export default function AllCoaches() {
               ))}
             </div>
           </div>
+
+          <section aria-labelledby="coach-profiles-heading" className="space-y-6">
+            <div className="mx-auto max-w-2xl space-y-3 text-center">
+              <h2 id="coach-profiles-heading" className="text-3xl font-semibold tracking-tight text-[#2c1d13] md:text-4xl">
+                Individual Coach Profiles
+              </h2>
+              <p className="text-sm leading-7 text-[#6e5442] md:text-base">
+                Explore the coaches currently featured on our website and their areas of focus.
+              </p>
+            </div>
+            <ul className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-2">
+              {coachesData.map((coach) => (
+                <li key={coach.slug}>
+                  <Link
+                    href={`/coaches/${coach.slug}`}
+                    className="flex h-full flex-col rounded-2xl border border-[#d8bfa8] bg-[#faf1e8] p-5 transition-colors hover:border-[#925c39]"
+                  >
+                    <span className="font-semibold text-[#2c1d13]">{coach.name}</span>
+                    <span className="mt-1 text-sm text-[#6e5442]">{coach.role}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {/* Closing Banner */}
           <div className="rounded-3xl bg-[#743d1d] px-6 py-12 text-center text-[#faf1e8] shadow-sm md:px-12 md:py-16">

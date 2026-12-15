@@ -82,7 +82,7 @@ export const aboutUs = {
     coverage: ["Pan India", "Global"],
     established: "6 December 2026",
     description:
-      "Beast Fit Global is a health, fitness and wellness company dedicated to helping individuals achieve healthier, stronger and happier lives. We bring together professional fitness coaching, clinical nutrition and personalized lifestyle guidance to make fitness accessible to everyone, everywhere.",
+      "Beast Fit Global is a health, fitness and wellness company dedicated to helping individuals achieve healthier, stronger and happier lives. We bring together professional fitness coaching, nutrition guidance and personalized lifestyle support to make fitness accessible to everyone, everywhere.",
   },
 
   journey: {
@@ -110,7 +110,7 @@ export const aboutUs = {
     disciplines: [
       "Strength & Conditioning",
       "Weight Loss & Muscle Building",
-      "Clinical & Therapeutic Nutrition",
+      "Nutrition Guidance",
       "Functional & Mobility Training",
       "Women's & Special Population Wellness",
       "Lifestyle & Metabolic Health Support",
@@ -142,10 +142,10 @@ export const aboutUs = {
     "Women's Special Health Support",
     "Menopause & Perimenopause Wellness",
     "Teenage Fitness & Exercise Support",
-    "PCOD/PCOS Management Support",
-    "Blood Pressure (BP) Management Support",
+    "PCOD/PCOS Lifestyle Support",
+    "Blood Pressure (BP) Lifestyle Support",
     "Thyroid Health Support",
-    "Type 1 & Type 2 Diabetes Lifestyle Management",
+    "Type 1 & Type 2 Diabetes Lifestyle Support",
     "Obesity Management",
     "Overall Fitness & Wellness",
   ],

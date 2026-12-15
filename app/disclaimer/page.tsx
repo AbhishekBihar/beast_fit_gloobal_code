@@ -1,11 +1,10 @@
 
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Disclaimer | Beast Fit Global",
-  description:
-    "Read the medical, fitness, nutrition, exercise and wellness disclaimer for Beast Fit Global.",
+  ...pageMetadata("Fitness & Wellness Disclaimer", "Read the medical, fitness, nutrition, exercise and wellness disclaimer for Beast Fit Global.", "/disclaimer"),
 };
 
 export default function DisclaimerPage() {
@@ -172,7 +171,7 @@ export default function DisclaimerPage() {
             <p>
               Online fitness coaching involves certain limitations
               because coaches may not always be physically present to
-              observe or correct a client's movements.
+              observe or correct a client&apos;s movements.
               <br /><br />
               Clients are responsible for ensuring that their workout
               environment is safe, equipment is suitable and properly

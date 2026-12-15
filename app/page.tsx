@@ -4,7 +4,7 @@ import HeroSection from "@/components/hero-section/hero-section";
 import OurImpact from "@/components/impact/our-impact";
 import MembershipOptions from "@/components/membership/membership-options";
 import { ProgramShowcase } from "@/components/programs/program-show-case";
-import VideoStories from "./video-stories/page";
+import VideoStories from "./video-stories/video-stories-client";
 
 export default function Home() {
   return (

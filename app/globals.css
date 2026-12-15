@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;700&display=swap");
-
 @import "tailwindcss";
 
 /* ================================
@@ -22,9 +20,9 @@
   --warm-white: #fff7eb;
 
   /* Typography */
-  --font-playfair: "Playfair Display", serif;
-  --font-caveat: "Caveat", cursive;
-  --font-inter: "Inter", sans-serif;
+  --font-playfair: var(--font-playfair-loaded), serif;
+  --font-caveat: var(--font-caveat-loaded), cursive;
+  --font-inter: var(--font-inter-loaded), sans-serif;
 
   /* Layout */
   --container-width: 1440px;

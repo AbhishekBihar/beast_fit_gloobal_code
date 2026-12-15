@@ -1,6 +1,9 @@
 import CommonHeroSection from "@/components/common/common-hero-section/common-hero-section";
 import { ProgramShowcase } from "@/components/programs/program-show-case";
 import React from "react";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("Online Fitness & Nutrition Programs", "Browse Beast Fit Global programs for fitness, strength, weight management, nutrition and personalized coaching.", "/programs");
 
 export default function Programs() {
   return (

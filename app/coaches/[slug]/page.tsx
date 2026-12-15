@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { coachesData, getCoachBySlug } from "@/components/coach-section/coaches";
 import CoachDetailView from "@/components/coach-section/coach-detail-view";
+import { pageMetadata, searchDescription } from "@/lib/seo";
+import type { Metadata } from "next";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -11,6 +13,13 @@ export async function generateStaticParams() {
   return coachesData.map((coach) => ({
     slug: coach.slug,
   }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const coach = getCoachBySlug(slug);
+  if (!coach) return { title: "Coach Not Found", robots: { index: false, follow: false } };
+  return pageMetadata(`${coach.name} – ${coach.role}`, searchDescription(`${coach.bio} Learn about specialties and coaching experience.`), `/coaches/${coach.slug}`);
 }
 
 async function ResolvedCoachProfile({
@@ -25,7 +34,23 @@ async function ResolvedCoachProfile({
     notFound();
   }
 
-  return <CoachDetailView coach={coach} />;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://beastfitglobal.com").replace(/\/$/, "");
+  const coachSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: coach.name,
+    jobTitle: coach.role,
+    description: coach.bio,
+    url: `${siteUrl}/coaches/${coach.slug}`,
+    worksFor: { "@type": "Organization", name: "Beast Fit Global", url: siteUrl },
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(coachSchema).replace(/</g, "\\u003c") }} />
+      <CoachDetailView coach={coach} />
+    </>
+  );
 }
 
 function CoachProfileSkeleton() {

@@ -157,7 +157,7 @@ export const programs = [
     heroDescription:
       "Take control of your health with personalized fitness routines, nutrition guidance and lifestyle support designed for individuals with specific health and wellness needs.",
     description:
-      "Every individual has different health needs, and a one-size-fits-all fitness plan may not be suitable for everyone. Our Special Population Health & Fitness program focuses on supporting individuals living with conditions such as high blood pressure, diabetes, PCOD/PCOS, thyroid disorders and obesity. With guidance from fitness coaches, dietitians and health consultants, we help you build healthier habits through personalized exercise routines, balanced nutrition guidance, weight management strategies and sustainable lifestyle changes. Our goal is to support better fitness, improved daily activity and overall well-being while respecting individual health conditions and medical recommendations.",
+      "Every individual has different health needs, and a one-size-fits-all fitness plan may not be suitable for everyone. Our Special Population Health & Fitness program offers general exercise, nutrition and lifestyle guidance for people living with conditions such as high blood pressure, diabetes, PCOD/PCOS, thyroid disorders and obesity. Coaching can be adapted to individual goals and abilities, while diagnosis, treatment and medical decisions remain with the person's qualified healthcare professionals. The focus is on practical activity and sustainable habits that complement appropriate medical care.",
     shortDescription: "Personalized care for better health",
     icon: Yoga01Icon,
     image: "/special p.png",
@@ -165,11 +165,11 @@ export const programs = [
     duration: "Personalized Schedule",
     level: "Based on Individual Health Needs",
     highlights: [
-      "Blood pressure (BP) supportive fitness and lifestyle guidance",
-      "Diabetes-friendly exercise and nutrition guidance",
-      "PCOD/PCOS-focused fitness and weight management support",
-      "Thyroid wellness and healthy lifestyle guidance",
-      "Obesity management and sustainable weight loss support",
+      "General activity and lifestyle guidance for people monitoring blood pressure",
+      "Exercise and everyday nutrition guidance alongside diabetes care",
+      "PCOD/PCOS lifestyle and fitness support alongside medical care",
+      "General fitness and lifestyle guidance for people with thyroid conditions",
+      "Sustainable activity and weight management coaching",
       "Personalized diet and physical activity recommendations",
       "Progress monitoring and healthy habit development",
     ],
@@ -182,7 +182,7 @@ export const programs = [
       {
         title: "Nutrition & Weight Management",
         description:
-          "Receive balanced dietary guidance and practical weight management strategies from dietitians to support healthier eating habits and sustainable results.",
+          "Receive general balanced eating guidance and practical weight management support to build sustainable everyday habits.",
       },
       {
         title: "Complete Lifestyle Support",
@@ -329,7 +329,7 @@ export const programs = [
           "Gradually rebuild strength, mobility and confidence after childbirth with an individualized fitness approach.",
       },
       {
-        title: "Complete Maternal Care",
+        title: "Maternal Wellness Support",
         description:
           "Focus on physical wellness, healthy lifestyle habits and emotional well-being with supportive professional guidance.",
       },

@@ -8,6 +8,15 @@ import {
 } from "@hugeicons/core-free-icons";
 import { membershipPlans } from "@/components/membership/memberships";
 import CheckoutPaymentCard from "@/components/checkout/checkout-client";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: CheckoutPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const plan = membershipPlans.find((item) => item.slug === slug);
+  if (!plan) return { title: "Checkout", robots: { index: false, follow: false } };
+  return { ...pageMetadata(`Checkout: ${plan.name}`, `Complete your Beast Fit Global ${plan.name} membership checkout.`, `/checkout/${slug}`), robots: { index: false, follow: false } };
+}
 
 interface CheckoutPageProps {
   params: Promise<{ slug: string }>;
