@@ -23,6 +23,28 @@ export interface RazorpayOrderResponse {
   status: string;
   attempts: number;
   created_at: number;
+  notes?: Record<string, string>;
+}
+
+export interface RazorpayPaymentResponse {
+  id: string;
+  order_id: string | null;
+  amount: number;
+  currency: string;
+  status: "created" | "authorized" | "captured" | "refunded" | "failed";
+  method?: string;
+  captured?: boolean;
+  amount_refunded?: number;
+  refund_status?: "partial" | "full" | null;
+  created_at?: number;
+}
+
+export interface RazorpayPaymentsCollection {
+  items: RazorpayPaymentResponse[];
+}
+
+export interface RazorpayOrdersCollection {
+  items: RazorpayOrderResponse[];
 }
 
 interface RazorpayApiErrorPayload {
@@ -33,11 +55,7 @@ interface RazorpayApiErrorPayload {
 }
 
 export function getRazorpayCredentials(): RazorpayCredentials {
-  const keyId = (
-    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ??
-    process.env.RAZORPAY_KEY_ID ??
-    ""
-  ).trim();
+  const keyId = (process.env.RAZORPAY_KEY_ID ?? "").trim();
   const keySecret = (process.env.RAZORPAY_KEY_SECRET ?? "").trim();
 
   if (!keyId || !keySecret) {
@@ -58,7 +76,7 @@ export function getRazorpayWebhookSecret(): string {
 }
 
 export function verifyHmacSha256Signature(
-  payload: string,
+  payload: string | Uint8Array,
   signature: string,
   secret: string
 ): boolean {
@@ -111,4 +129,37 @@ export async function createRazorpayOrder(
   }
 
   return (await response.json()) as RazorpayOrderResponse;
+}
+
+async function razorpayGet<T>(path: string): Promise<T> {
+  const { keyId, keySecret } = getRazorpayCredentials();
+  const response = await fetch(`https://api.razorpay.com/v1${path}`, {
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+
+  if (!response.ok) {
+    // Do not pass provider error bodies through to a public response.
+    throw new Error(`Razorpay status lookup failed (${response.status})`);
+  }
+
+  return (await response.json()) as T;
+}
+
+export function fetchRazorpayOrder(orderId: string) {
+  return razorpayGet<RazorpayOrderResponse>(`/orders/${encodeURIComponent(orderId)}`);
+}
+
+export function fetchRazorpayOrdersByReceipt(receipt: string) {
+  const query = new URLSearchParams({ receipt, count: "100" });
+  return razorpayGet<RazorpayOrdersCollection>(`/orders?${query.toString()}`);
+}
+
+export function fetchRazorpayOrderPayments(orderId: string) {
+  return razorpayGet<RazorpayPaymentsCollection>(
+    `/orders/${encodeURIComponent(orderId)}/payments?count=100`
+  );
 }
