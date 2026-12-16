@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getMembershipPlanBySlug } from "@/components/membership/memberships";
 import {
+  fetchRazorpayOrder,
+  fetchRazorpayOrderPayments,
   getRazorpayCredentials,
   verifyHmacSha256Signature,
 } from "@/lib/razorpay";
@@ -36,22 +38,10 @@ export async function POST(request: Request) {
     typeof body.razorpay_signature === "string"
       ? body.razorpay_signature.trim()
       : "";
-  const planSlug =
-    typeof body.planSlug === "string" ? body.planSlug.trim() : "";
-
-  if (!orderId || !paymentId || !signature || !planSlug) {
+  if (!orderId || !paymentId || !signature) {
     return NextResponse.json(
       { verified: false, error: "Missing required payment verification fields" },
       { status: 400 }
-    );
-  }
-
-  const plan = getMembershipPlanBySlug(planSlug);
-
-  if (!plan) {
-    return NextResponse.json(
-      { verified: false, error: "Invalid membership plan" },
-      { status: 404 }
     );
   }
 
@@ -70,10 +60,44 @@ export async function POST(request: Request) {
       );
     }
 
+    // A valid checkout signature authenticates the callback pair. The order and
+    // payment are still fetched from Razorpay before reporting a paid state.
+    const [order, payments] = await Promise.all([
+      fetchRazorpayOrder(orderId),
+      fetchRazorpayOrderPayments(orderId),
+    ]);
+    const planSlug = order.notes?.planSlug;
+    const plan = typeof planSlug === "string"
+      ? getMembershipPlanBySlug(planSlug)
+      : undefined;
+    const payment = payments.items.find((item) => item.id === paymentId);
+
+    if (!plan || order.id !== orderId || order.amount !== plan.amountInPaise ||
+      order.currency !== "INR" || !payment || payment.order_id !== orderId ||
+      payment.amount !== order.amount || payment.currency !== order.currency) {
+      return NextResponse.json(
+        { verified: false, status: "pending", error: "Payment is being checked. Please refresh shortly." },
+        { status: 202 }
+      );
+    }
+
+    if (payment.status !== "captured" || payment.captured !== true) {
+      return NextResponse.json({
+        verified: false,
+        status: payment.status === "failed" ? "failed" : "pending",
+        orderId,
+        paymentId,
+      }, { status: 202 });
+    }
+
     return NextResponse.json({
       verified: true,
+      status: "success",
       orderId,
       paymentId,
+      amount: payment.amount,
+      currency: payment.currency,
+      method: payment.method ?? null,
       plan: {
         id: plan.id,
         slug: plan.slug,
@@ -83,13 +107,14 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Unable to verify payment signature";
+    console.error("[razorpay:verify] Status verification failed", {
+      orderId,
+      paymentId,
+      reason: error instanceof Error ? error.message : "unknown error",
+    });
     return NextResponse.json(
-      { verified: false, error: message },
-      { status: 500 }
+      { verified: false, status: "pending", error: "Payment status is temporarily unavailable. Please check again." },
+      { status: 503 }
     );
   }
 }

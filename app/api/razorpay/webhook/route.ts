@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { getMembershipPlanBySlug } from "@/components/membership/memberships";
 import {
+  fetchRazorpayOrder,
+  fetchRazorpayOrderPayments,
+  fetchRazorpayRefund,
   getRazorpayWebhookSecret,
   verifyHmacSha256Signature,
 } from "@/lib/razorpay";
@@ -26,14 +28,49 @@ interface RazorpayWebhookPayload {
     order?: {
       entity?: RazorpayWebhookEntity;
     };
+    refund?: {
+      entity?: {
+        id?: string;
+        payment_id?: string;
+        amount?: number;
+        currency?: string;
+      };
+    };
   };
 }
 
-const HANDLED_EVENTS = new Set([
+const PAYMENT_EVENTS = new Set([
   "payment.captured",
   "order.paid",
   "payment.failed",
+  "payment.authorized",
+  "refund.processed",
+  "refund.failed",
 ]);
+const MAX_WEBHOOK_BYTES = 1_000_000;
+
+async function readWebhookBody(request: Request): Promise<Buffer | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return Buffer.alloc(0);
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_WEBHOOK_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, size);
+}
 
 export async function POST(request: Request) {
   let webhookSecret: string;
@@ -41,14 +78,26 @@ export async function POST(request: Request) {
   try {
     webhookSecret = getRazorpayWebhookSecret();
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Razorpay webhook secret is not configured";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[razorpay:webhook] Configuration unavailable", {
+      reason: error instanceof Error ? error.message : "unknown error",
+    });
+    return NextResponse.json({ error: "Webhook is not configured" }, { status: 500 });
   }
 
-  const rawBody = await request.text();
+  const declaredLengthHeader = request.headers.get("content-length");
+  const declaredLength = declaredLengthHeader === null ? null : Number(declaredLengthHeader);
+  if (declaredLength !== null && (!Number.isSafeInteger(declaredLength) || declaredLength < 0 || declaredLength > MAX_WEBHOOK_BYTES)) {
+    return NextResponse.json({ error: "Webhook payload too large" }, { status: 413 });
+  }
+  let rawBody: Buffer | null;
+  try {
+    rawBody = await readWebhookBody(request);
+  } catch {
+    return NextResponse.json({ error: "Unable to read webhook payload" }, { status: 400 });
+  }
+  if (!rawBody) {
+    return NextResponse.json({ error: "Webhook payload too large" }, { status: 413 });
+  }
   const signature = request.headers.get("x-razorpay-signature") ?? "";
 
   if (!verifyHmacSha256Signature(rawBody, signature, webhookSecret)) {
@@ -61,7 +110,7 @@ export async function POST(request: Request) {
   let body: RazorpayWebhookPayload;
 
   try {
-    body = JSON.parse(rawBody) as RazorpayWebhookPayload;
+    body = JSON.parse(rawBody.toString("utf8")) as RazorpayWebhookPayload;
   } catch {
     return NextResponse.json(
       { error: "Invalid webhook JSON payload" },
@@ -72,37 +121,72 @@ export async function POST(request: Request) {
   const event = typeof body.event === "string" ? body.event : "";
   const paymentEntity = body.payload?.payment?.entity;
   const orderEntity = body.payload?.order?.entity;
-  const notes = paymentEntity?.notes ?? orderEntity?.notes;
-  const planSlug = notes?.planSlug ?? "";
-  const matchedPlan = planSlug ? getMembershipPlanBySlug(planSlug) : undefined;
-  const eventId = request.headers.get("x-razorpay-event-id") ?? undefined;
-
-  if (event === "payment.captured" || event === "order.paid") {
-    console.info("[razorpay:webhook]", {
-      event,
-      eventId,
-      paymentId: paymentEntity?.id,
-      orderId: paymentEntity?.order_id ?? orderEntity?.id,
-      amount: paymentEntity?.amount ?? orderEntity?.amount,
-      currency: paymentEntity?.currency ?? orderEntity?.currency,
-      planSlug: matchedPlan?.slug ?? planSlug,
-      planName: matchedPlan?.name ?? notes?.planName,
-      status: paymentEntity?.status ?? orderEntity?.status,
-    });
-  } else if (event === "payment.failed") {
-    console.warn("[razorpay:webhook]", {
-      event,
-      eventId,
-      paymentId: paymentEntity?.id,
-      orderId: paymentEntity?.order_id,
-      planSlug: matchedPlan?.slug ?? planSlug,
-      reason: paymentEntity?.error_description,
-    });
+  if (!event) {
+    return NextResponse.json({ error: "Missing event type" }, { status: 400 });
   }
 
-  return NextResponse.json({
-    received: true,
-    event,
-    handled: HANDLED_EVENTS.has(event),
-  });
+  if (!PAYMENT_EVENTS.has(event)) {
+    return NextResponse.json({ received: true, ignored: true });
+  }
+
+  const eventId = request.headers.get("x-razorpay-event-id")?.trim();
+  if (!eventId) {
+    return NextResponse.json({ error: "Missing event ID" }, { status: 400 });
+  }
+
+  if (event === "refund.processed" || event === "refund.failed") {
+    const refundEntity = body.payload?.refund?.entity;
+    const refundId = refundEntity?.id;
+    const paymentId = refundEntity?.payment_id;
+    if (
+      typeof refundId !== "string" || !/^rfnd_[A-Za-z0-9]+$/.test(refundId) ||
+      typeof paymentId !== "string" || !/^pay_[A-Za-z0-9]+$/.test(paymentId)
+    ) {
+      return NextResponse.json({ error: "Invalid refund event" }, { status: 400 });
+    }
+
+    try {
+      const refund = await fetchRazorpayRefund(refundId);
+      if (refund.id !== refundId || refund.payment_id !== paymentId) {
+        return NextResponse.json({ error: "Refund event could not be reconciled" }, { status: 503 });
+      }
+      return NextResponse.json({ received: true, checked: true });
+    } catch (error) {
+      console.error("[razorpay:webhook] Refund lookup failed", {
+        eventId,
+        event,
+        reason: error instanceof Error ? error.message : "unknown error",
+      });
+      return NextResponse.json({ error: "Temporary refund lookup failure" }, { status: 503 });
+    }
+  }
+
+  const paymentId = paymentEntity?.id;
+  const orderId = paymentEntity?.order_id ?? orderEntity?.id;
+  if (typeof orderId !== "string" || !/^order_[A-Za-z0-9]+$/.test(orderId)) {
+    return NextResponse.json({ error: "Invalid payment event" }, { status: 400 });
+  }
+
+  try {
+    // The signed event is only a notification. Fetch current gateway state to
+    // avoid trusting stale or out-of-order event contents. This app has no
+    // durable payment store, so this endpoint deliberately performs no fulfilment.
+    const [order, payments] = await Promise.all([
+      fetchRazorpayOrder(orderId),
+      fetchRazorpayOrderPayments(orderId),
+    ]);
+    if (order.id !== orderId || (paymentId && !payments.items.some((item) =>
+      item.id === paymentId && item.order_id === orderId
+    ))) {
+      return NextResponse.json({ error: "Payment event could not be reconciled" }, { status: 503 });
+    }
+    return NextResponse.json({ received: true, checked: true });
+  } catch (error) {
+    console.error("[razorpay:webhook] Authoritative lookup failed", {
+      eventId,
+      event,
+      reason: error instanceof Error ? error.message : "unknown error",
+    });
+    return NextResponse.json({ error: "Temporary payment lookup failure" }, { status: 503 });
+  }
 }

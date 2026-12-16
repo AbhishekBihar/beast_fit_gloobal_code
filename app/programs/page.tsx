@@ -7,15 +7,15 @@ export const metadata = pageMetadata("Online Fitness & Nutrition Programs", "Bro
 
 export default function Programs() {
   return (
-    <>
+    <main>
       <CommonHeroSection
-        name="Meet Our Team"
-        title="Experts Who Inspire Your Transformation"
-        description="Train with experienced professionals who bring knowledge, dedication and proven expertise to every step of your fitness journey."
+        name="BEAST FIT GLOBAL Programs"
+        title="Online Fitness, Nutrition & Wellness Programs"
+        description="Explore personalized coaching for fitness, strength, weight management and nutrition. Programs pair practical guidance with support shaped around your goals and routine."
         image="/hero-section-02.png"
         imageAlt="Beast Fit Global fitness coaching team"
       />
       <ProgramShowcase layout="grid" columns={3} />
-    </>
+    </main>
   );
 }

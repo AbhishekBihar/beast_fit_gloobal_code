@@ -5,6 +5,7 @@ import CommonHeroSection from "@/components/common/common-hero-section/common-he
 import SocialMediaIcon from "@/components/social-media/social-media";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { pageMetadata } from "@/lib/seo";
+import { JsonLd, pageSchema, breadcrumbSchema } from "@/lib/json-ld";
 
 export const metadata = pageMetadata("Contact Fitness Coaches in Delhi & Online", "Contact Beast Fit Global to ask about personalized fitness coaching, nutrition guidance, membership plans, and online wellness programs.", "/contact");
 import {
@@ -36,6 +37,7 @@ export default function Contact() {
 
   return (
     <main className="bg-[#F2E3D2] text-[#2C1D13]">
+      <JsonLd data={[pageSchema("ContactPage", "/contact", "Contact BEAST FIT GLOBAL", "Contact the Delhi based coaching team by phone, WhatsApp, or email."), breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])]} />
       {/* Hero Section */}
       <CommonHeroSection
         name="Contact"

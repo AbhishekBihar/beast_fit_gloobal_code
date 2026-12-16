@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -70,11 +71,12 @@ interface CreateOrderApiResponse {
   error?: string;
 }
 
-interface VerifyApiResponse {
-  verified?: boolean;
-  orderId?: string;
-  paymentId?: string;
-  error?: string;
+interface ExistingOrderStatus {
+  status: "success" | "failed" | "pending";
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
 }
 
 interface VerifiedPaymentState {
@@ -84,6 +86,7 @@ interface VerifiedPaymentState {
 
 const RAZORPAY_CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let razorpayLoadPromise: Promise<boolean> | null = null;
 
 function ensureRazorpayLoaded(): Promise<boolean> {
   if (typeof window === "undefined") {
@@ -94,28 +97,45 @@ function ensureRazorpayLoaded(): Promise<boolean> {
     return Promise.resolve(true);
   }
 
-  return new Promise((resolve) => {
-    const existingScript = document.querySelector<HTMLScriptElement>(
+  if (razorpayLoadPromise) return razorpayLoadPromise;
+
+  const existingScript = document.querySelector<HTMLScriptElement>(
       `script[src="${RAZORPAY_CHECKOUT_SCRIPT}"]`
-    );
+  );
 
-    if (existingScript) {
-      existingScript.addEventListener("load", () => resolve(Boolean(window.Razorpay)), {
-        once: true,
-      });
-      existingScript.addEventListener("error", () => resolve(false), {
-        once: true,
-      });
-      return;
+  if (existingScript?.dataset.loadState === "error") existingScript.remove();
+  const script = existingScript?.isConnected
+    ? existingScript
+    : document.createElement("script");
+
+  razorpayLoadPromise = new Promise((resolve) => {
+    let settled = false;
+    function finish(loaded: boolean) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      if (!loaded) {
+        script.dataset.loadState = "error";
+        script.remove();
+        razorpayLoadPromise = null;
+      } else {
+        script.dataset.loadState = "loaded";
+      }
+      resolve(loaded);
     }
+    const timeoutId = window.setTimeout(() => finish(Boolean(window.Razorpay)), 15_000);
 
-    const script = document.createElement("script");
-    script.src = RAZORPAY_CHECKOUT_SCRIPT;
-    script.async = true;
-    script.onload = () => resolve(Boolean(window.Razorpay));
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
+    script.addEventListener("load", () => finish(Boolean(window.Razorpay)), { once: true });
+    script.addEventListener("error", () => finish(false), { once: true });
+
+    if (!script.isConnected) {
+      script.src = RAZORPAY_CHECKOUT_SCRIPT;
+      script.async = true;
+      document.body.appendChild(script);
+    }
   });
+
+  return razorpayLoadPromise;
 }
 
 export default function CheckoutPaymentCard({
@@ -123,13 +143,13 @@ export default function CheckoutPaymentCard({
 }: {
   plan: MembershipPlan;
 }) {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [verifiedPayment, setVerifiedPayment] =
-    useState<VerifiedPaymentState | null>(null);
+  const [verifiedPayment] = useState<VerifiedPaymentState | null>(null);
 
   async function handlePaymentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,13 +187,57 @@ export default function CheckoutPaymentCard({
         return;
       }
 
+      const previousOrderKey = `bfg-payment-order:${plan.slug}`;
+      const unknownAttemptKey = `bfg-payment-unknown:${plan.slug}`;
+      let clientRequestId = window.localStorage.getItem(unknownAttemptKey) ?? "";
+      if (!/^[a-f0-9]{32}$/i.test(clientRequestId)) {
+        // Also migrates the legacy "1" lock left by the previous checkout code.
+        clientRequestId = window.crypto.randomUUID().replaceAll("-", "").toLowerCase();
+        window.localStorage.setItem(unknownAttemptKey, clientRequestId);
+      }
+      const previousOrderId = window.localStorage.getItem(previousOrderKey);
+      let orderData: CreateOrderApiResponse;
+
+      if (previousOrderId) {
+        const statusResponse = await fetch(
+          `/api/razorpay/status?orderId=${encodeURIComponent(previousOrderId)}`,
+          { cache: "no-store", signal: AbortSignal.timeout(10_000) }
+        );
+        if (statusResponse.ok) {
+          const previous = (await statusResponse.json()) as ExistingOrderStatus;
+          if (previous.status === "success") {
+            router.push(`/payment/result?orderId=${encodeURIComponent(previous.orderId)}`);
+            return;
+          }
+          if (previous.status === "pending") {
+            orderData = {
+              orderId: previous.orderId,
+              amount: previous.amount,
+              currency: previous.currency,
+              keyId: previous.keyId,
+            };
+          } else {
+            orderData = {};
+          }
+        } else {
+          // A failed lookup leaves the outcome unknown. Never create a second order.
+          router.push(`/payment/result?orderId=${encodeURIComponent(previousOrderId)}`);
+          return;
+        }
+      } else {
+        orderData = {};
+      }
+
+      if (!orderData.orderId) {
       const orderResponse = await fetch("/api/razorpay/create-order", {
         method: "POST",
+        signal: AbortSignal.timeout(10_000),
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           slug: plan.slug,
+          clientRequestId,
           customer: {
             name: trimmedName,
             email: trimmedEmail,
@@ -182,7 +246,7 @@ export default function CheckoutPaymentCard({
         }),
       });
 
-      const orderData = (await orderResponse.json()) as CreateOrderApiResponse;
+      orderData = (await orderResponse.json()) as CreateOrderApiResponse;
 
       if (
         !orderResponse.ok ||
@@ -197,6 +261,15 @@ export default function CheckoutPaymentCard({
         setIsSubmitting(false);
         return;
       }
+      window.localStorage.removeItem(unknownAttemptKey);
+      }
+
+      if (!orderData.orderId || !orderData.keyId || !orderData.amount || !orderData.currency) {
+        setErrorMessage("Unable to start payment. Please try again shortly.");
+        setIsSubmitting(false);
+        return;
+      }
+      window.localStorage.setItem(previousOrderKey, orderData.orderId);
 
       const razorpay = new window.Razorpay({
         key: orderData.keyId,
@@ -228,50 +301,33 @@ export default function CheckoutPaymentCard({
                 ...paymentResponse,
                 planSlug: plan.slug,
               }),
+              signal: AbortSignal.timeout(10_000),
             });
 
-            const verifyData =
-              (await verifyResponse.json()) as VerifyApiResponse;
-
-            if (
-              !verifyResponse.ok ||
-              !verifyData.verified ||
-              !verifyData.orderId ||
-              !verifyData.paymentId
-            ) {
-              setErrorMessage(
-                verifyData.error ??
-                  "Payment could not be verified. Please contact support."
-              );
-              setIsSubmitting(false);
-              return;
+            if (verifyResponse.status === 400) {
+              // The result page performs its own authenticated gateway lookup.
+              console.warn("[checkout] Callback signature rejected; checking gateway status");
             }
 
-            setVerifiedPayment({
-              orderId: verifyData.orderId,
-              paymentId: verifyData.paymentId,
-            });
-            setIsSubmitting(false);
+            router.push(`/payment/result?orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}`);
           } catch {
-            setErrorMessage(
-              "Payment verification request failed. Please contact support."
-            );
-            setIsSubmitting(false);
+            router.push(`/payment/result?orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}`);
           }
         },
         modal: {
           ondismiss: () => {
-            setIsSubmitting(false);
+            router.push(`/payment/result?orderId=${encodeURIComponent(orderData.orderId!)}`);
           },
         },
       });
 
-      razorpay.on("payment.failed", (failureResponse) => {
-        setErrorMessage(
-          failureResponse.error?.description ??
-            "Payment failed. Please try again."
-        );
-        setIsSubmitting(false);
+      razorpay.on("payment.failed", () => {
+        const orderId = window.localStorage.getItem(previousOrderKey);
+        if (orderId) router.push(`/payment/result?orderId=${encodeURIComponent(orderId)}`);
+        else {
+          setErrorMessage("Payment failed. Please try again.");
+          setIsSubmitting(false);
+        }
       });
 
       razorpay.open();

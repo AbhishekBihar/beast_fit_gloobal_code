@@ -4,5 +4,5 @@ import VideoStoriesClient from "./video-stories-client";
 export const metadata = pageMetadata("Fitness Stories & Coaching Videos", "Watch fitness and wellness stories from Beast Fit Global and explore guidance from our coaching community.", "/video-stories");
 
 export default function VideoStoriesPage() {
-  return <VideoStoriesClient headingLevel="h1" />;
+  return <main><VideoStoriesClient headingLevel="h1" /></main>;
 }
