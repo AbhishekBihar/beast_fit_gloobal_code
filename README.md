@@ -80,7 +80,7 @@ The live checkout in this repository uses Razorpay Standard Web Checkout and the
 - `RAZORPAY_WEBHOOK_SECRET`: webhook endpoint secret configured in the Razorpay Dashboard.
 - `NEXT_PUBLIC_SITE_URL`: canonical public URL used by the application.
 
-Register `https://<your-domain>/api/razorpay/webhook` in the Razorpay Dashboard and subscribe to `payment.captured`, `payment.failed`, `payment.authorized`, `payment.refunded`, and `order.paid`. Use test keys and a test webhook secret in staging. The result page confirms status through Razorpay's server API and can be refreshed safely.
+Register `https://<your-domain>/api/razorpay/webhook` in the Razorpay Dashboard and subscribe to `payment.authorized`, `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, and `refund.failed`. Use test keys and a test webhook secret in staging. The endpoint verifies the exact raw request body, requires Razorpay's event ID header, and checks payment/order or refund references against the Razorpay API before acknowledging. Return `2xx` only for verified, reconciled events; temporary gateway lookup failures return `503` so Razorpay can retry.
 
 The current checkout creates INR orders only. Razorpay international card acceptance is an account feature that requires activation and approval; it is not enabled by this code. Settlement currency and FX treatment depend on the merchant product and agreement. Confirm eligible countries, currencies, methods, pricing, conversion and settlement terms with Razorpay for the merchant account before enabling an international flow.
 

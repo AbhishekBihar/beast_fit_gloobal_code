@@ -43,6 +43,14 @@ export interface RazorpayPaymentsCollection {
   items: RazorpayPaymentResponse[];
 }
 
+export interface RazorpayRefundResponse {
+  id: string;
+  payment_id: string;
+  amount: number;
+  currency: string;
+  status: "created" | "processed" | "failed";
+}
+
 export interface RazorpayOrdersCollection {
   items: RazorpayOrderResponse[];
 }
@@ -162,4 +170,8 @@ export function fetchRazorpayOrderPayments(orderId: string) {
   return razorpayGet<RazorpayPaymentsCollection>(
     `/orders/${encodeURIComponent(orderId)}/payments?count=100`
   );
+}
+
+export function fetchRazorpayRefund(refundId: string) {
+  return razorpayGet<RazorpayRefundResponse>(`/refunds/${encodeURIComponent(refundId)}`);
 }
