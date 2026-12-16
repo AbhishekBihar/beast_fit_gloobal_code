@@ -1,7 +1,12 @@
 import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
+import { JsonLd, pageSchema, breadcrumbSchema } from "@/lib/json-ld";
 
 export const metadata = pageMetadata("About Our Fitness & Wellness Team", "Learn about Beast Fit Global, our Delhi-based fitness and wellness team, coaching approach, and online support across India and worldwide.", "/about");
+
+export function AboutPageSchema() {
+  return <JsonLd data={[pageSchema("AboutPage", "/about", "About BEAST FIT GLOBAL", "Learn about our fitness and wellness coaching approach."), breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])]} />;
+}
 import type { ReactNode } from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -144,7 +149,9 @@ function TeamStrengthCard() {
 
 export default function StoryApproachSection() {
   return (
+    <main>
     <section className="overflow-hidden bg-[#F2E3D2] px-5 py-14 text-[#2C1D13] md:px-10 md:py-20 lg:px-20">
+      <AboutPageSchema />
       <div className="mx-auto max-w-6xl space-y-20 md:space-y-28">
         {/* Our Story */}
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14 lg:gap-20">
@@ -380,5 +387,6 @@ export default function StoryApproachSection() {
         <OurImpact />
       </div>
     </section>
+    </main>
   );
 }

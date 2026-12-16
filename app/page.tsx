@@ -10,14 +10,7 @@ export default function Home() {
   return (
     <>
       <WhatsApp />
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-md focus:bg-[#2C1D13] focus:px-4 focus:py-2 focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-[#2C1D13]"
-      >
-        Skip to main content
-      </a>
-
-      <main id="main-content" tabIndex={-1}>
+      <main tabIndex={-1}>
         <HeroSection />
         <ProgramShowcase
           layout="scroll"
